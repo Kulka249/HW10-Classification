@@ -10,79 +10,36 @@ from sklearn import metrics
 from utils import load_Dataset
 
 def conf_matrix(y_pred, y_true, num_class):
-    """
-    agrs:
-    y_pred : List of predicted classes
-    y_true : List of corresponding true class labels
-    num_class : The number of distinct classes being predicted
-
-    Returns:
-    M : Confusion matrix as a numpy array with dimensions (num_class, num_class)
-    """
-    # Your code here. We ask that you not use an external library like sklearn to create the confusion matrix and code this function manually
-    return
+    M = np.zeros((num_class, num_class))
+    for i in range(len(y_true)):
+        M[int(y_true[i]), int(y_pred[i])] += 1
+    return M
 
 def get_model(name, params):
-    """
-    args:
-    name : Model name (string)
-    params : list of parameters corresponding to given model
-
-    Returns:
-    model : sklearn model object
-    """
     model = None
-    if name == "KNN":
-        k = params # Note that the expected parameters have already been extracted here
-        # Define KNN model using sklearn KNeighborsClassifier object 
-        # Note: you should include n_neighbors=k as an argument when initializing the model
-    
-    elif name == "SVM":
-        rand_state, prob = params # Note that the expected parameters have already been extracted here
-        # Define SVM model using sklearn SVC object
-        # Note: you should include random_state=rand_state and probability=prob as arguments when initializing the model
-    
-    elif name == "MLP":
-        hl_sizes, rand_state, act_func = params # Note that the expected parameters have already been extracted here
-        # Define MLP model using sklearn MLPClassifier object
-        # Note: you should include hidden_layer_sizes=hl_sizes, random_state=rand_state, and activation=act_func when initializing the model
 
+    if name == "KNN":
+        k = params
+        model = KNeighborsClassifier(n_neighbors=k)
+
+    elif name == "SVM":
+        rand_state, prob = params
+        model = SVC(random_state=rand_state, probability=prob)
+
+    elif name == "MLP":
+        hl_sizes, rand_state, act_func = params
+        model = MLPClassifier(hidden_layer_sizes=hl_sizes, random_state=rand_state, activation=act_func)
+    
     else:
         print("ERROR: Model name not recognized/supported. Returned None")
 
     return model
 
 def get_model_results(model_name, params, train_data, train_labels, test_data, test_labels, num_class):
-    """
-    args:
-    model_name : Model name as a string
-    params : List of parameters corresponding to the given model 
-    train_Data : 5000x784 numpy array of FMNIST training images
-    train_labels : corresponding 5000 numpy array of strings containing ground truth labels
-    test_Data : 1000x784 numpy array of FMNIST test images
-    test_labels : corresponding 1000 numpy array of strings containing ground truth labels
-    num_class : integer number of unique classes being predicted
-
-    Returns: 
-    accuracy : Total model accuracy (numpy float) 
-    confusion matrix: numpy array of dimensions (num_class,num_class)
-    auc_score : Area under the curve of the ROC metric (numpy float)
-    """
-    # 1. Create Classifier model
     model = get_model(model_name, params)
+    model.fit(train_data, train_labels)
 
-    # 2. Train the model using the training sets 
-
-    # 3. Predict the response for test dataset
-   
-    # 4. Model Accuracy, how often is the classifier correct? You may use metrics.accuracy_score(...)
-
-    # 5. Calculate the confusion matrix by using the completed the function above 
-
-    # 6. Compute the AUROC score. You may use metrics.roc_auc_score(...)
-
-    acc, conf_mat, auc_scor = None, None, None # DELETE THIS LINE ONCE YOU HAVE CODED YOUR RESULTS 
-    return acc, conf_mat, auc_scor
+    return metrics.accuracy_score(test_labels, model.predict(test_data)), conf_matrix(model.predict(test_data), test_labels, num_class), metrics.roc_auc_score(test_labels, model.predict_proba(test_data), multi_class='ovr')
 
 
 if __name__ == "__main__":
